@@ -1,9 +1,16 @@
 {
-  "updatedAt": "2026-11-28T11:18:01.594Z",
+  "updatedAt": "2026-12-05T11:28:16.481Z",
   "source": "https://www.sooyoungro.org/main/new-layout/syrintro/elibrary.jsp?tab=tab1",
   "retentionDays": 60,
-  "count": 19,
+  "count": 17,
   "notes": [
+    {
+      "seq": 525,
+      "title": "믿음도 흔들립니다",
+      "date": "2026.12.05",
+      "pdfUrl": "/data/notes/20261129.pdf",
+      "normTitle": "믿음도흔들립니다"
+    },
     {
       "seq": 524,
       "title": "예수면 충분합니다",
@@ -57,7 +64,7 @@
       "seq": 517,
       "title": "어떤 집을 지을 것인가?",
       "date": "2026.10.07",
-      "pdfUrl": "/data/notes/20261004.pdf",
+      "pdfUrl": null,
       "normTitle": "어떤집을지을것인가"
     },
     {
@@ -115,27 +122,6 @@
       "date": "2026.08.14",
       "pdfUrl": null,
       "normTitle": "하나님의동역자들"
-    },
-    {
-      "seq": 508,
-      "title": "내 마음은 어디에?",
-      "date": "2026.08.08",
-      "pdfUrl": null,
-      "normTitle": "내마음은어디에"
-    },
-    {
-      "seq": 507,
-      "title": "빠뜨리면 안 될 기도들",
-      "date": "2026.07.31",
-      "pdfUrl": null,
-      "normTitle": "빠뜨리면안될기도들"
-    },
-    {
-      "seq": 506,
-      "title": "공급의 원천은 어디인가?",
-      "date": "2026.07.24",
-      "pdfUrl": null,
-      "normTitle": "공급의원천은어디인가"
     }
   ]
 }
