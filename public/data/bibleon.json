@@ -1,8 +1,16 @@
 {
-  "updatedAt": "2026-12-06T17:33:21.926Z",
+  "updatedAt": "2026-12-12T17:41:24.727Z",
   "source": "https://www.sooyoungro.org/main/new-layout/syrtv/bibleontv.jsp?tab=tab1",
   "count": 10,
   "items": [
+    {
+      "date": "2026.12.06",
+      "seq": 348,
+      "youtubeId": "3dNfXv93Z6k",
+      "title": "예배는 이렇게 드리는 겁니다",
+      "noteSeq": 526,
+      "notePdfUrl": "/data/notes/20261206.pdf"
+    },
     {
       "date": "2026.11.29",
       "seq": 347,
@@ -31,9 +39,7 @@
       "date": "2026.10.11",
       "seq": 344,
       "youtubeId": "fS-D_lWdHoE",
-      "title": "아무리 구해도 부족한 것",
-      "noteSeq": 518,
-      "notePdfUrl": "/data/notes/20261011.pdf"
+      "title": "아무리 구해도 부족한 것"
     },
     {
       "date": "2026.10.04",
@@ -64,12 +70,6 @@
       "seq": 339,
       "youtubeId": "iNrBdG-98nI",
       "title": "내일이 아닌 오늘을 살라"
-    },
-    {
-      "date": "2026.08.23",
-      "seq": 338,
-      "youtubeId": "mNN3fLsnmPo",
-      "title": "염려로부터 자유하는 삶"
     }
   ]
 }
