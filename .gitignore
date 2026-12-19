@@ -24,3 +24,7 @@ npm-debug.log*
 
 # TypeScript build info
 *.tsbuildinfo
+
+# Skills CLI lock (skills live in ignored .claude/)
+skills-lock.json
+skills-lock.json.lock
