@@ -1,9 +1,16 @@
 {
-  "updatedAt": "2026-12-12T17:41:37.886Z",
+  "updatedAt": "2026-12-19T08:53:52.083Z",
   "source": "https://www.sooyoungro.org/main/new-layout/syrintro/elibrary.jsp?tab=tab1",
   "retentionDays": 60,
   "count": 17,
   "notes": [
+    {
+      "seq": 527,
+      "title": "말씀이 열리면, 인생이 열린다",
+      "date": "2026.12.18",
+      "pdfUrl": "/data/notes/20261213.pdf",
+      "normTitle": "말씀이열리면인생이열린다"
+    },
     {
       "seq": 526,
       "title": "예배는 이렇게 드리는 겁니다",
@@ -115,13 +122,6 @@
       "date": "2026.08.28",
       "pdfUrl": null,
       "normTitle": "염려로부터자유하는삶"
-    },
-    {
-      "seq": 510,
-      "title": "내 영혼의 우슬초",
-      "date": "2026.08.21",
-      "pdfUrl": null,
-      "normTitle": "내영혼의우슬초"
     }
   ]
 }
