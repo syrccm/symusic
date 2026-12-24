@@ -5,6 +5,7 @@
 //  - 배포: Vercel 프로젝트 Settings → Environment Variables 에 ANTHROPIC_API_KEY 추가
 //  - 로컬: 프로젝트 루트 .env 파일에 ANTHROPIC_API_KEY=... (vercel dev 사용 시)
 import Anthropic from '@anthropic-ai/sdk';
+import { failUpstream, readBody, recGuard, type ApiReq, type ApiRes } from './_lib/recAuth.js';
 
 // 곡 상황 분류는 아래 10가지로 고정. 모델이 다른 값을 반환하면 걸러낸다.
 // 각 상황의 정의는 system 프롬프트에 명시되어 있으며, 한 곡당 가장 잘 맞는 1~2개만 부착되도록 안내한다.
@@ -23,15 +24,15 @@ const VALID_MOODS = [
 
 // 응답 텍스트에서 첫 '{' ~ 마지막 '}' 구간만 잘라 JSON 객체로 파싱한다.
 // 모델이 앞뒤에 군더더기 텍스트를 붙여도 안전하게 tags/moods만 추출한다.
-function parseResult(text) {
+function parseResult(text: string) {
   const start = text.indexOf('{');
   const end = text.lastIndexOf('}');
   if (start === -1 || end === -1 || end < start) {
     throw new Error('응답에서 JSON 객체를 찾지 못했습니다: ' + text.slice(0, 200));
   }
   const parsed = JSON.parse(text.slice(start, end + 1));
-  const rawTags = Array.isArray(parsed?.tags) ? parsed.tags : [];
-  const rawMoods = Array.isArray(parsed?.moods) ? parsed.moods : [];
+  const rawTags: unknown[] = Array.isArray(parsed?.tags) ? parsed.tags : [];
+  const rawMoods: unknown[] = Array.isArray(parsed?.moods) ? parsed.moods : [];
   const tags = rawTags
     .map((t) => String(t).trim())
     .filter((t) => t.length > 0)
@@ -44,23 +45,21 @@ function parseResult(text) {
   return { tags, moods };
 }
 
-export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
-    res.status(405).json({ error: 'POST 요청만 허용됩니다.' });
-    return;
-  }
+export default async function handler(req: ApiReq, res: ApiRes) {
+  // 유료 API 를 부르므로 관리자(REC_ADMIN_UIDS)만 허용한다. 로그인 없이 열어 두면 누구나 비용을 발생시킬 수 있다.
+  const uid = await recGuard(req, res, 'POST');
+  if (!uid) return;
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
-    res.status(500).json({
-      error: 'ANTHROPIC_API_KEY 환경변수가 설정되지 않았습니다. (Vercel 환경변수 또는 .env 확인)',
-    });
+    console.error('[generate-tags] ANTHROPIC_API_KEY 환경변수가 설정되지 않았습니다.');
+    res.status(500).json({ error: '서버 설정이 완료되지 않았습니다.' });
     return;
   }
 
-  const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
-  const { lyrics, title } = body;
+  const body = readBody(req);
+  const lyrics = body.lyrics;
+  const title = typeof body.title === 'string' ? body.title.trim().slice(0, 200) : '';
 
   if (!lyrics || typeof lyrics !== 'string' || !lyrics.trim()) {
     res.status(400).json({ error: '가사(lyrics)가 필요합니다.' });
@@ -116,13 +115,6 @@ export default async function handler(req, res) {
     const { tags, moods } = parseResult(text);
     res.status(200).json({ tags, moods });
   } catch (error) {
-    const status =
-      typeof error?.status === 'number' && error.status >= 400 && error.status < 600
-        ? error.status
-        : 500;
-    console.error('[generate-tags] 오류:', error?.message || error);
-    res.status(status).json({
-      error: error?.message || '태그 생성 중 오류가 발생했습니다.',
-    });
+    failUpstream(res, 'generate-tags', error, '태그 생성 중 오류가 발생했습니다.');
   }
 }

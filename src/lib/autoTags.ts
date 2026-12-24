@@ -1,4 +1,5 @@
 import { doc, updateDoc } from 'firebase/firestore';
+import { adminJsonHeaders } from '@/lib/adminApi';
 import { db } from '@/lib/firebase';
 
 export interface GeneratedTagsResult {
@@ -17,7 +18,7 @@ export async function requestTags(
 ): Promise<GeneratedTagsResult> {
   const res = await fetch('/api/generate-tags', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: await adminJsonHeaders(),
     body: JSON.stringify({ lyrics, title }),
   });
 

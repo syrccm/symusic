@@ -1,4 +1,5 @@
 import { shorterCatechism } from '@/data/westminsterShorter';
+import { adminJsonHeaders } from '@/lib/adminApi';
 
 export interface CatechismMatch {
   number: number;
@@ -22,7 +23,7 @@ export async function requestCatechismMatch(
 
   const res = await fetch('/api/match-catechism', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: await adminJsonHeaders(),
     body: JSON.stringify({ lyrics, title, catechism }),
   });
 

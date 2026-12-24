@@ -115,7 +115,7 @@ type SearchTabKey = (typeof SEARCH_TABS)[number]['key'];
 // 하단 탭바 정의
 type MainTabKey = 'songs' | 'search' | 'downloads' | 'notices';
 
-// 상황 라벨 → moods 필드 값 1:1 매핑 (api/generate-tags.js의 10가지 상황과 동일)
+// 상황 라벨 → moods 필드 값 1:1 매핑 (api/generate-tags.ts의 10가지 상황과 동일)
 // 라벨은 "~할 때 / ~닥칠 때 / ~필요할 때" 처럼 사용자가 처한 실제 상황으로 묘사한다.
 const MOOD_PRESETS: { label: string; mood: string }[] = [
   { label: '위로가 필요할 때', mood: '위로' },
@@ -2260,7 +2260,7 @@ export default function MusicPlayer({ isAdminRoute = false }: MusicPlayerProps) 
                           {currentSong.youtubeUrl && (
                             <Button
                               size="sm"
-                              onClick={() => window.open(currentSong.youtubeUrl, '_blank')}
+                              onClick={() => window.open(currentSong.youtubeUrl, '_blank', 'noopener,noreferrer')}
                               className="bg-purple-900/50 hover:bg-purple-800/60 text-white hover:text-pink-400 border border-purple-500/30 text-base transition-colors duration-200"
                             >
                               <Youtube className="h-3 w-3 mr-1 text-red-500" />

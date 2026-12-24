@@ -5,18 +5,19 @@
 // 요청 본문: { title, lyrics, catechism: [{ number, question }, ...] }
 // 응답:      { matches: [{ number, reason }, ...] }  (1~3개)
 import Anthropic from '@anthropic-ai/sdk';
+import { failUpstream, readBody, recGuard, type ApiReq, type ApiRes } from './_lib/recAuth.js';
 
 // 응답 텍스트에서 첫 '{' ~ 마지막 '}' 구간만 잘라 JSON으로 파싱한다.
-function parseResult(text, validNumbers) {
+function parseResult(text: string, validNumbers: Set<number>) {
   const start = text.indexOf('{');
   const end = text.lastIndexOf('}');
   if (start === -1 || end === -1 || end < start) {
     throw new Error('응답에서 JSON 객체를 찾지 못했습니다: ' + text.slice(0, 200));
   }
   const parsed = JSON.parse(text.slice(start, end + 1));
-  const raw = Array.isArray(parsed?.matches) ? parsed.matches : [];
-  const seen = new Set();
-  const matches = [];
+  const raw: Array<{ number?: unknown; reason?: unknown } | null> = Array.isArray(parsed?.matches) ? parsed.matches : [];
+  const seen = new Set<number>();
+  const matches: Array<{ number: number; reason: string }> = [];
   for (const m of raw) {
     const number = Number(m?.number);
     if (!Number.isInteger(number) || !validNumbers.has(number) || seen.has(number)) continue;
@@ -27,29 +28,32 @@ function parseResult(text, validNumbers) {
   return matches;
 }
 
-export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
-    res.status(405).json({ error: 'POST 요청만 허용됩니다.' });
-    return;
-  }
+export default async function handler(req: ApiReq, res: ApiRes) {
+  // 유료 API 를 부르므로 관리자(REC_ADMIN_UIDS)만 허용한다. 로그인 없이 열어 두면 누구나 비용을 발생시킬 수 있다.
+  const uid = await recGuard(req, res, 'POST');
+  if (!uid) return;
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
-    res.status(500).json({
-      error: 'ANTHROPIC_API_KEY 환경변수가 설정되지 않았습니다. (Vercel 환경변수 또는 .env 확인)',
-    });
+    console.error('[match-catechism] ANTHROPIC_API_KEY 환경변수가 설정되지 않았습니다.');
+    res.status(500).json({ error: '서버 설정이 완료되지 않았습니다.' });
     return;
   }
 
-  const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
-  const { title, lyrics, catechism } = body;
+  const body = readBody(req);
+  const lyrics = body.lyrics;
+  const title = typeof body.title === 'string' ? body.title.trim().slice(0, 200) : '';
+  // 소요리문답은 107문답이다. 요청이 지나치게 커지지 않게 개수와 길이를 제한한다.
+  const catechism = (Array.isArray(body.catechism) ? body.catechism.slice(0, 150) : []) as Array<{
+    number?: unknown;
+    question?: unknown;
+  } | null>;
 
   if (!lyrics || typeof lyrics !== 'string' || !lyrics.trim()) {
     res.status(400).json({ error: '가사(lyrics)가 필요합니다.' });
     return;
   }
-  if (!Array.isArray(catechism) || catechism.length === 0) {
+  if (catechism.length === 0) {
     res.status(400).json({ error: '소요리문답 목록(catechism)이 필요합니다.' });
     return;
   }
@@ -61,7 +65,7 @@ export default async function handler(req, res) {
   // 문답 목록을 "번호. 질문" 형태로 직렬화 (질문만 보내 토큰 절약)
   const catechismList = catechism
     .filter((c) => Number.isInteger(Number(c?.number)) && c?.question)
-    .map((c) => `${c.number}. ${String(c.question).trim()}`)
+    .map((c) => `${Number(c?.number)}. ${String(c?.question).trim().slice(0, 300)}`)
     .join('\n');
 
   const client = new Anthropic({ apiKey });
@@ -102,13 +106,6 @@ export default async function handler(req, res) {
     const matches = parseResult(text, validNumbers);
     res.status(200).json({ matches });
   } catch (error) {
-    const status =
-      typeof error?.status === 'number' && error.status >= 400 && error.status < 600
-        ? error.status
-        : 500;
-    console.error('[match-catechism] 오류:', error?.message || error);
-    res.status(status).json({
-      error: error?.message || '문답 매핑 중 오류가 발생했습니다.',
-    });
+    failUpstream(res, 'match-catechism', error, '문답 매핑 중 오류가 발생했습니다.');
   }
 }

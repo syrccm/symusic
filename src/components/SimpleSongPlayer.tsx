@@ -366,7 +366,7 @@ export default function SimpleSongPlayer() {
 
             {song.youtubeUrl && (
               <button
-                onClick={() => window.open(song.youtubeUrl, '_blank')}
+                onClick={() => window.open(song.youtubeUrl, '_blank', 'noopener,noreferrer')}
                 className="w-full rounded-xl border font-semibold py-3 px-4 inline-flex items-center justify-center gap-2 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 bg-purple-800 text-white border-purple-400/60 hover:text-pink-300 hover:border-pink-400/70"
               >
                 <Youtube className="h-5 w-5 text-red-500" />

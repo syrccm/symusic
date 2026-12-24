@@ -89,7 +89,7 @@ export async function recGuard(req: ApiReq, res: ApiRes, method: 'GET' | 'POST')
   if (!allowed.includes(uid)) {
     // 배포본에서 원인을 추적할 수 있게 거부된 uid 를 로그로만 남긴다(응답·화면에는 넣지 않는다).
     console.error('[rec] 허용 목록에 없는 uid:', uid);
-    res.status(403).json({ error: '녹음 관리 권한이 없습니다.' });
+    res.status(403).json({ error: '관리자 권한이 없습니다.' });
     return null;
   }
   return uid;
@@ -110,6 +110,6 @@ export function readBody(req: ApiReq): Record<string, unknown> {
 
 /** 처리 중 오류를 로그로 남기고 502 로 응답한다. 외부 서비스의 원문 오류는 클라이언트로 보내지 않는다. */
 export function failUpstream(res: ApiRes, tag: string, error: unknown, message: string): void {
-  console.error(`[rec/${tag}] 오류:`, (error as Error)?.message || error);
+  console.error(`[api/${tag}] 오류:`, (error as Error)?.message || error);
   res.status(502).json({ error: message });
 }
