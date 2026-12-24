@@ -884,11 +884,9 @@ export default function MusicPlayer({ isAdminRoute = false }: MusicPlayerProps) 
     setIsAdminAuthenticating(true);
 
     console.log('🔐 [Admin] 로그인 시도 시작');
-    console.log('🔐 [Admin] 입력된 이메일:', adminEmail);
     console.log('🔐 [Admin] Auth 객체 존재 여부:', !!auth);
     console.log('🔐 [Admin] Auth 객체 상세:', auth ? {
       app: auth.app?.name,
-      currentUser: auth.currentUser?.email || 'null',
       config: {
         apiKey: auth.app?.options?.apiKey ? '설정됨' : '없음',
         authDomain: auth.app?.options?.authDomain || '없음',
@@ -902,13 +900,8 @@ export default function MusicPlayer({ isAdminRoute = false }: MusicPlayerProps) 
       }
 
       console.log('🔐 [Admin] signInWithEmailAndPassword 호출 시작...');
-      const userCredential = await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
+      await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
       console.log('✅ [Admin] Firebase 인증 성공!');
-      console.log('✅ [Admin] 사용자 정보:', {
-        uid: userCredential.user.uid,
-        email: userCredential.user.email,
-        emailVerified: userCredential.user.emailVerified
-      });
 
       console.log('🔐 [Admin] 관리자 상태 설정 중...');
       setIsAdmin(true);
@@ -962,8 +955,11 @@ export default function MusicPlayer({ isAdminRoute = false }: MusicPlayerProps) 
         }
       }
 
-      const message = error?.message || 'Firebase 관리자 인증에 실패했습니다.';
-      toast.error(message);
+      const messages: Record<string, string> = {
+        'auth/too-many-requests': '로그인 시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.',
+        'auth/network-request-failed': '네트워크 연결을 확인해 주세요.',
+      };
+      toast.error(messages[error?.code] ?? '로그인하지 못했습니다. 이메일과 비밀번호를 확인해 주세요.');
     } finally {
       setIsAdminAuthenticating(false);
       console.log('🔐 [Admin] 로그인 프로세스 종료');
@@ -1326,7 +1322,7 @@ export default function MusicPlayer({ isAdminRoute = false }: MusicPlayerProps) 
 
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (user) {
-        console.log('🔐 [Admin] Firebase 세션 활성화:', user.email);
+        console.log('🔐 [Admin] Firebase 세션 활성화');
         setIsAdmin(true);
         setShowAdminDialog(false);
       } else {
