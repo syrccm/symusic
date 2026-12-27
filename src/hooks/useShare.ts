@@ -33,7 +33,7 @@ function buildPlaylistShareText(title: string) {
 }
 
 function buildShareText(title: string) {
-  return `주일 말씀의 은혜를 찬양으로 고백하세요.\n"${title}" 🎵`;
+  return `주일 설교 말씀의 은혜를 찬양으로 만들었습니다.\n"${title}" 🎵 함께 듣고 고백해요~`;
 }
 
 function isMobileUserAgent(): boolean {
