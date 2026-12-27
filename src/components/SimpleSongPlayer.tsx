@@ -26,7 +26,9 @@ function formatTime(time: number) {
 }
 
 export default function SimpleSongPlayer() {
-  const { songId } = useParams<{ songId: string }>();
+  // /song/:songId(전체 id) 또는 /m/:songCode(id 앞부분, 짧은 공유 주소)
+  const { songId: fullId, songCode } = useParams<{ songId?: string; songCode?: string }>();
+  const songId = fullId ?? songCode;
   const navigate = useNavigate();
   const { songs, loading } = useSongs({ silent: true });
   const { shareSong } = useShare();
@@ -54,9 +56,11 @@ export default function SimpleSongPlayer() {
       return;
     }
     if (songs.length === 0) return;
-    if (song && song.id === songId) return;
+    if (song && (song.id === songId || (songCode && song.id.startsWith(songCode)))) return;
 
-    const target = songs.find((s) => s.id === songId);
+    const target =
+      songs.find((s) => s.id === songId) ??
+      (songCode ? songs.find((s) => s.id.startsWith(songCode)) : undefined);
     if (target) {
       setSong(target);
       setNotFound(false);
@@ -65,7 +69,7 @@ export default function SimpleSongPlayer() {
 
     const timer = window.setTimeout(() => setNotFound(true), NOT_FOUND_GRACE_MS);
     return () => window.clearTimeout(timer);
-  }, [songId, songs, song]);
+  }, [songId, songCode, songs, song]);
 
   // song 결정되면: audio.src 설정 + 이벤트 listener 등록 + 자동 재생 시도
   // (이전 빈 deps useEffect는 loading 화면 첫 렌더 시점에 audioRef가 null이라

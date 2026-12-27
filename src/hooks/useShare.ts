@@ -15,9 +15,13 @@ interface SharePlaylistInput {
 }
 
 const SHARE_BASE_URL = 'https://www.symusic.win';
+// 곡 공유 주소는 짧게: symusic.win/m/{문서 id 앞 6자}. 기존 /song/{id} 주소도 계속 열린다.
+// /m/ 는 서버 함수(api/og-song)가 카톡 미리보기에 곡 제목을 넣어 준다.
+const SHORT_BASE_URL = 'https://symusic.win';
+export const SONG_SHORT_CODE_LENGTH = 6;
 
 function buildShareUrl(songId: string) {
-  return `${SHARE_BASE_URL}/song/${encodeURIComponent(songId)}`;
+  return `${SHORT_BASE_URL}/m/${encodeURIComponent(songId.slice(0, SONG_SHORT_CODE_LENGTH))}`;
 }
 
 function buildPlaylistShareUrl(playlist: SharePlaylistInput) {
@@ -29,7 +33,7 @@ function buildPlaylistShareText(title: string) {
 }
 
 function buildShareText(title: string) {
-  return `🎁 찬양 선물이 도착했어요!\n\n"${title}"\n함께 들어보세요 🎵`;
+  return `🎁 "${title}"`;
 }
 
 function isMobileUserAgent(): boolean {
@@ -73,7 +77,7 @@ export function useShare() {
   const shareSong = useCallback(async (song: ShareSongInput) => {
     const shareUrl = buildShareUrl(song.id);
     const shareText = buildShareText(song.title);
-    const fullMessage = `${shareText}\n\n${shareUrl}`;
+    const fullMessage = `${shareText}\n${shareUrl}`;
 
     // 모바일 + Web Share API: 네이티브 공유 시트가 메시지 본문을 잘 처리.
     // text 필드에 URL까지 포함시켜 일부 환경에서 본문 보존 가능성을 높임.

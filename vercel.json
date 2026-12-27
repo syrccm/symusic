@@ -5,6 +5,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/m/:code",
+      "destination": "/api/og-song?code=:code"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
