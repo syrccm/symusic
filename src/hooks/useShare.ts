@@ -33,7 +33,7 @@ function buildPlaylistShareText(title: string) {
 }
 
 function buildShareText(title: string) {
-  return `🎁 "${title}"`;
+  return `주일 말씀의 은혜를 찬양으로 고백하세요.\n"${title}" 🎵`;
 }
 
 function isMobileUserAgent(): boolean {
