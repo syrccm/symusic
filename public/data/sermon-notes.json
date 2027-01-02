@@ -1,9 +1,16 @@
 {
-  "updatedAt": "2026-12-26T09:21:27.035Z",
+  "updatedAt": "2027-01-02T09:52:57.808Z",
   "source": "https://www.sooyoungro.org/main/new-layout/syrintro/elibrary.jsp?tab=tab1",
   "retentionDays": 60,
   "count": 17,
   "notes": [
+    {
+      "seq": 529,
+      "title": "이보다 더 큰 은혜는 없다",
+      "date": "2026.12.30",
+      "pdfUrl": "/data/notes/20261227.pdf",
+      "normTitle": "이보다더큰은혜는없다"
+    },
     {
       "seq": 528,
       "title": "미래는 이렇게 준비하는 겁니다",
@@ -115,13 +122,6 @@
       "date": "2026.09.11",
       "pdfUrl": null,
       "normTitle": "비판할것이눈에띈다면"
-    },
-    {
-      "seq": 512,
-      "title": "내일이 아닌 오늘을 살라",
-      "date": "2026.09.04",
-      "pdfUrl": null,
-      "normTitle": "내일이아닌오늘을살라"
     }
   ]
 }
